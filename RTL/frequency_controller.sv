@@ -7,23 +7,79 @@ module frequency_controller (
 );
 
 always_comb begin
+
+    // Default values
+    SHIFT       = 4'd4;
     use_slow_ce = 1'b0;
+
     case (mode_sel)
-        // Mode 0: fc ? 10 Hz (fs=1kHz, SHIFT=4)
-        3'd0: SHIFT=5'd4; 
 
-        // Mode 1: fc ? 1 Hz  (fs=1kHz, SHIFT=7)
-        3'd1: SHIFT=5'd7; 
+        // Mode 0: fs = 1 kHz, target ? 10 Hz
+        3'd0: begin
+            use_slow_ce = 1'b0;
 
-        // Mode 2: fc ? 0.1 Hz (fs=1kHz, SHIFT=11)
-        3'd2: SHIFT=5'd11; 
-        // Mode 3: fc ? 0.01 Hz (10 mHz) 
-        3'd3: begin SHIFT=5'd11; use_slow_ce = 1'b1; end 
+            case (slope_sel)
+                2'b00: SHIFT = 4'd4;   
+                2'b01: SHIFT = 4'd3;  
+                2'b10: SHIFT = 4'd3;   
+                default: SHIFT = 4'd4;
+            endcase
+        end
 
-        // Mode 4: fc ? 0.001 Hz (1 mHz)
-        3'd4: begin SHIFT=5'd14; use_slow_ce = 1'b1; end
-        
-        default: SHIFT=5'd4; 
+        // Mode 1: fs = 1 kHz, target ? 1 Hz
+        3'd1: begin
+            use_slow_ce = 1'b0;
+
+            case (slope_sel)
+                2'b00: SHIFT = 4'd7;   
+                2'b01: SHIFT = 4'd7;  
+                2'b10: SHIFT = 4'd6; 
+                default: SHIFT = 4'd7;
+            endcase
+        end
+
+        // Mode 2: fs = 1 kHz, target ? 0.1 Hz
+        3'd2: begin
+            use_slow_ce = 1'b0;
+
+            case (slope_sel)
+                2'b00: SHIFT = 4'd11;  
+                2'b01: SHIFT = 4'd10;  
+                2'b10: SHIFT = 4'd10; 
+                default: SHIFT = 4'd11;
+            endcase
+        end
+
+        // Mode 3: fs = 100 Hz, target ? 0.01 Hz
+        3'd3: begin
+            use_slow_ce = 1'b1;
+
+            case (slope_sel)
+                2'b00: SHIFT = 4'd11;  
+                2'b01: SHIFT = 4'd10;  
+                2'b10: SHIFT = 4'd10;  
+                default: SHIFT = 4'd11;
+            endcase
+        end
+
+        // Mode 4: fs = 100 Hz, target ? 0.001 Hz
+        3'd4: begin
+            use_slow_ce = 1'b1;
+
+            case (slope_sel)
+                2'b00: SHIFT = 4'd14;  
+                2'b01: SHIFT = 4'd13;  
+                2'b10: SHIFT = 4'd13;  
+                default: SHIFT = 4'd14;
+            endcase
+        end
+
+        default: begin
+            SHIFT       = 4'd4;
+            use_slow_ce = 1'b0;
+        end
+
     endcase
 end
-endmodule
+
+endmodulex
